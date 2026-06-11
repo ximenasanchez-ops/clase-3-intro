@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ética Digital e IA en el Aula</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #29abe2;
+    --celeste: #c5e8fd;
+    --marino: #132c4f;
+    --blanco: #fcfdfe;
+    --azul-suave: #e8f6fe;
+    --texto: #3a5070;
+    --azul-medio: #1a7eb8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--blanco); color: var(--marino); }
+
+  .slides-wrapper { width: 100%; height: 100vh; overflow: hidden; }
+  .slides-track { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.77,0,0.175,1); }
+  .slide { min-width: 100%; height: 100%; overflow-y: auto; }
+  .slide-inner {
+    min-height: calc(100% - 60px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 3.5rem 3rem 5.5rem;
+    max-width: 860px; margin: 0 auto; width: 100%;
+  }
+
+  /* NAV */
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--blanco); border-top: 1.5px solid var(--celeste);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 2rem; z-index: 100; gap: 1rem;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    color: var(--marino); font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 600; padding: 9px 22px;
+    border-radius: 100px; cursor: pointer; transition: all 0.2s;
+    min-width: 110px; justify-content: center;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-center { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .slide-title-nav { font-size: 0.78rem; font-weight: 600; color: var(--azul); text-align: center; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--celeste); cursor: pointer; border: none; padding: 0; transition: all 0.25s; }
+  .dot.active { background: var(--azul); width: 22px; border-radius: 100px; }
+  .prog-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--azul); z-index: 200; transition: width 0.4s ease; }
+
+  /* TIPOGRAFÍA COMPARTIDA */
+  .slide-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--azul); margin-bottom: 1.25rem;
+  }
+  .slide-label::before { content: ''; width: 28px; height: 2px; background: var(--azul); border-radius: 2px; display: block; }
+  .slide-title { font-family: 'DM Serif Display', serif; font-size: clamp(1.9rem,4vw,2.9rem); color: var(--marino); line-height: 1.15; margin-bottom: 1.4rem; }
+  .slide-title em { color: var(--azul); font-style: italic; }
+  .body-text { font-size: 1.05rem; line-height: 1.85; color: var(--texto); margin-bottom: 1.2rem; }
+  .body-text strong { color: var(--marino); font-weight: 600; }
+
+  /* PORTADA */
+  .s0 { background: var(--azul-suave); }
+  .portada-tag {
+    display: inline-block; background: var(--celeste); color: var(--azul-medio);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 100px; border: 1px solid rgba(41,171,226,0.3); margin-bottom: 2rem;
+  }
+  .portada-title { font-family: 'DM Serif Display', serif; font-size: clamp(2rem,5vw,4rem); color: var(--marino); line-height: 1.08; margin-bottom: 1.5rem; }
+  .portada-title em { color: var(--azul); font-style: italic; }
+  .portada-sub { font-size: 1.05rem; color: var(--texto); max-width: 560px; line-height: 1.75; margin-bottom: 2.5rem; }
+  .portada-toc { display: flex; flex-direction: column; gap: 10px; }
+  .toc-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 12px; padding: 0.75rem 1.1rem;
+    cursor: pointer; transition: all 0.2s; text-align: left;
+  }
+  .toc-item:hover { border-color: var(--azul); background: var(--celeste); }
+  .toc-num {
+    font-size: 0.68rem; font-weight: 700; color: var(--azul-medio);
+    background: var(--celeste); min-width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .toc-item:hover .toc-num { background: var(--azul); color: #fff; }
+  .toc-text { font-size: 0.88rem; font-weight: 500; color: var(--marino); }
+
+  /* SLIDE 1 */
+  .s1 { background: var(--blanco); }
+  .context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 0.5rem; }
+  @media(max-width:560px){ .context-grid { grid-template-columns: 1fr; } }
+  .ctx-card {
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 16px; padding: 1.25rem; transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .ctx-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--azul); transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .ctx-card:hover { border-color: var(--azul); transform: translateY(-2px); }
+  .ctx-card:hover::before { transform: scaleX(1); }
+  .ctx-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .ctx-title { font-family: 'DM Serif Display', serif; font-size: 1rem; color: var(--marino); margin-bottom: 0.35rem; }
+  .ctx-desc { font-size: 0.86rem; line-height: 1.65; color: var(--texto); }
+
+  /* SLIDE 2 */
+  .s2 { background: var(--azul-suave); }
+  .pullquote {
+    border-left: 4px solid var(--azul); padding: 1rem 1.5rem;
+    background: var(--blanco); border-radius: 0 14px 14px 0; margin: 1.25rem 0;
+  }
+  .pullquote p { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--marino); line-height: 1.5; font-style: italic; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 1rem; }
+  @media(max-width:560px){ .two-col { grid-template-columns: 1fr; } }
+  .info-box { background: var(--blanco); border: 1.5px solid var(--celeste); border-radius: 14px; padding: 1.1rem 1.25rem; transition: border-color 0.2s; }
+  .info-box:hover { border-color: var(--azul); }
+  .info-box-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+  .info-box-title { font-weight: 700; font-size: 0.9rem; color: var(--marino); margin-bottom: 0.35rem; }
+  .info-box-text { font-size: 0.85rem; line-height: 1.65; color: var(--texto); }
+
+  /* SLIDE 3 — preguntas */
+  .s3 { background: var(--blanco); }
+  .questions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 0.75rem; }
+  @media(max-width:560px){ .questions-grid { grid-template-columns: 1fr; } }
+  .q-card {
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 16px; padding: 1.1rem 1.25rem; position: relative; overflow: hidden; transition: all 0.25s;
+  }
+  .q-card::before {
+    content: '"'; position: absolute; top: -8px; right: 10px;
+    font-family: 'DM Serif Display', serif; font-size: 4.5rem;
+    color: rgba(41,171,226,0.12); line-height: 1;
+  }
+  .q-card:hover { border-color: var(--azul); background: var(--celeste); }
+  .q-num { font-size: 0.68rem; font-weight: 700; color: var(--azul); letter-spacing: 0.1em; margin-bottom: 0.4rem; text-transform: uppercase; }
+  .q-text { font-size: 0.9rem; line-height: 1.65; color: var(--marino); position: relative; z-index: 1; }
+
+  /* SLIDE 4 — respuesta educativa */
+  .s4 { background: var(--azul-suave); }
+  .key-ideas { display: flex; flex-direction: column; gap: 12px; margin-top: 0.5rem; }
+  .key-item {
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 14px; padding: 1rem 1.25rem;
+    display: flex; align-items: flex-start; gap: 14px; transition: all 0.2s;
+  }
+  .key-item:hover { border-color: var(--azul); }
+  .key-bullet {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .key-item:hover .key-bullet { background: var(--azul); border-color: var(--azul); }
+  .key-body {}
+  .key-title { font-weight: 700; color: var(--marino); font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .key-desc { font-size: 0.88rem; line-height: 1.65; color: var(--texto); }
+  .alert-box {
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 14px; padding: 1rem 1.25rem;
+    display: flex; gap: 12px; align-items: flex-start; margin-top: 1.25rem;
+  }
+  .alert-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .alert-text { font-size: 0.92rem; line-height: 1.7; color: var(--texto); }
+  .alert-text strong { color: var(--marino); }
+
+  /* SLIDE 5 — temas de la clase */
+  .s5 { background: var(--blanco); }
+  .topics-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 0.75rem; }
+  @media(max-width:580px){ .topics-grid { grid-template-columns: 1fr; } }
+  .topic-card {
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 16px; padding: 1.1rem; text-align: center; transition: all 0.25s;
+  }
+  .topic-card:hover { border-color: var(--azul); transform: translateY(-2px); }
+  .topic-icon { font-size: 1.7rem; margin-bottom: 0.4rem; }
+  .topic-title { font-family: 'DM Serif Display', serif; font-size: 0.92rem; color: var(--marino); line-height: 1.3; }
+  .activity-banner {
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 14px; padding: 1.1rem 1.25rem;
+    display: flex; gap: 14px; align-items: flex-start; margin-top: 1.25rem;
+  }
+  .activity-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .activity-body {}
+  .activity-title { font-weight: 700; color: var(--marino); font-size: 0.95rem; margin-bottom: 0.3rem; }
+  .activity-text { font-size: 0.88rem; line-height: 1.65; color: var(--texto); }
+
+  /* CIERRE */
+  .s6 { background: var(--azul-suave); }
+  .s6 .slide-inner { align-items: center; text-align: center; }
+  .cierre-deco { width: 56px; height: 4px; background: var(--azul); border-radius: 2px; margin: 0 auto 2.5rem; }
+  .cierre-quote { font-family: 'DM Serif Display', serif; font-size: clamp(1.4rem,3.2vw,2.2rem); color: var(--marino); max-width: 680px; line-height: 1.35; margin-bottom: 1.5rem; }
+  .cierre-quote em { color: var(--azul); font-style: italic; }
+  .cierre-sub { font-size: 1rem; color: var(--texto); max-width: 480px; line-height: 1.75; margin-bottom: 2.5rem; }
+  .cierre-restart {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    color: var(--marino); font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 600; padding: 10px 24px;
+    border-radius: 100px; cursor: pointer; transition: all 0.2s;
+  }
+  .cierre-restart:hover { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+  @media(max-width:640px){
+    .slide-inner { padding: 2rem 1.5rem 5rem; }
+    .nav-bar { padding: 0.75rem 1rem; }
+    .nav-btn { min-width: 80px; padding: 8px 14px; font-size: 0.8rem; }
+    .slide-title-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="prog-bar" id="progBar"></div>
+<div class="slides-wrapper">
+<div class="slides-track" id="slidesTrack">
+
+<!-- PORTADA -->
+<div class="slide s0">
+  <div class="slide-inner">
+    <div class="portada-tag">Ciudadanía Digital · Módulo de Lectura</div>
+    <h1 class="portada-title"><em>Ética digital</em> e inteligencia artificial en el aula</h1>
+    <p class="portada-sub">La expansión de la IA generativa plantea desafíos que van más allá de lo técnico. Este módulo propone una mirada ética, crítica y pedagógica sobre su lugar en la educación.</p>
+    <div class="portada-toc">
+      <button class="toc-item" onclick="goTo(1)"><span class="toc-num">1</span><span class="toc-text">Un cambio profundo en la vida cotidiana</span></button>
+      <button class="toc-item" onclick="goTo(2)"><span class="toc-num">2</span><span class="toc-text">El verdadero desafío: pedagógico y ético</span></button>
+      <button class="toc-item" onclick="goTo(3)"><span class="toc-num">3</span><span class="toc-text">Las preguntas que guían la ética digital</span></button>
+      <button class="toc-item" onclick="goTo(4)"><span class="toc-num">4</span><span class="toc-text">La respuesta educativa</span></button>
+      <button class="toc-item" onclick="goTo(5)"><span class="toc-num">5</span><span class="toc-text">Debates y actividad de la clase</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 1: CONTEXTO -->
+<div class="slide s1">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 1</div>
+    <h2 class="slide-title">Un cambio profundo en la <em>vida cotidiana</em></h2>
+    <p class="body-text">En pocos años, las inteligencias artificiales generativas comenzaron a incorporarse en la vida cotidiana de millones de personas, incluyendo estudiantes y docentes. Herramientas capaces de producir textos, imágenes, videos, resúmenes y respuestas automáticas están disponibles de manera inmediata desde cualquier celular o computadora.</p>
+    <div class="context-grid">
+      <div class="ctx-card">
+        <div class="ctx-icon">📝</div>
+        <div class="ctx-title">Producción de textos e imágenes</div>
+        <div class="ctx-desc">Las IA generativas pueden redactar ensayos, generar código, crear imágenes realistas o componer música en segundos, a partir de instrucciones en lenguaje natural.</div>
+      </div>
+      <div class="ctx-card">
+        <div class="ctx-icon">🌍</div>
+        <div class="ctx-title">Acceso inmediato y masivo</div>
+        <div class="ctx-desc">Estas herramientas ya no son exclusivas de laboratorios o empresas tecnológicas. Están disponibles gratuitamente para cualquier persona con conexión a internet.</div>
+      </div>
+      <div class="ctx-card">
+        <div class="ctx-icon">🎓</div>
+        <div class="ctx-title">Nuevas posibilidades pedagógicas</div>
+        <div class="ctx-desc">La IA abre oportunidades para personalizar el aprendizaje, generar materiales didácticos, diversificar propuestas y acompañar procesos de escritura y lectura.</div>
+      </div>
+      <div class="ctx-card">
+        <div class="ctx-icon">⚠️</div>
+        <div class="ctx-title">Enormes desafíos éticos y educativos</div>
+        <div class="ctx-desc">Al mismo tiempo, plantea preguntas urgentes sobre autoría, veracidad, privacidad, evaluación, desinformación y el lugar del pensamiento crítico en la escuela.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: DESAFÍO PEDAGÓGICO Y ÉTICO -->
+<div class="slide s2">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 2</div>
+    <h2 class="slide-title">El verdadero desafío: <em>pedagógico y ético</em></h2>
+    <p class="body-text">Muchas veces, las discusiones sobre inteligencia artificial en educación aparecen reducidas a preguntas técnicas: cómo usar una plataforma, qué aplicación conviene o qué herramienta genera mejores resultados.</p>
+    <div class="pullquote">
+      <p>El verdadero desafío no es únicamente tecnológico, sino profundamente pedagógico, ético y cultural.</p>
+    </div>
+    <p class="body-text">Las inteligencias artificiales no son herramientas neutrales. Producen efectos sobre la circulación de información, la construcción de conocimientos, las relaciones sociales y las formas de participación ciudadana.</p>
+    <div class="two-col">
+      <div class="info-box">
+        <div class="info-box-icon">🔧</div>
+        <div class="info-box-title">Lo que NO alcanza</div>
+        <div class="info-box-text">Aprender a usar una plataforma, conocer qué herramienta existe o saber qué teclas presionar. El uso técnico sin comprensión crítica es insuficiente.</div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-icon">🧭</div>
+        <div class="info-box-title">Lo que la escuela necesita</div>
+        <div class="info-box-text">Enseñar a comprender críticamente las implicancias de la IA: qué efectos produce, qué intereses la atraviesan y cómo actuar responsablemente frente a ella.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: PREGUNTAS ÉTICAS -->
+<div class="slide s3">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 3</div>
+    <h2 class="slide-title">Las preguntas que guían la <em>ética digital</em></h2>
+    <p class="body-text">Hablar de ética digital implica reflexionar sobre los valores, responsabilidades y decisiones que atraviesan el uso de tecnologías. En el contexto de la IA, estas preguntas son especialmente urgentes para las y los futuros docentes.</p>
+    <div class="questions-grid">
+      <div class="q-card">
+        <div class="q-num">Pregunta 01</div>
+        <div class="q-text">¿Qué usos de inteligencia artificial resultan responsables en contextos educativos?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Pregunta 02</div>
+        <div class="q-text">¿Cómo se protege la autoría intelectual cuando la IA puede generar textos completos?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Pregunta 03</div>
+        <div class="q-text">¿Qué sucede con la desinformación cuando cualquier persona puede crear contenidos falsos con IA?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Pregunta 04</div>
+        <div class="q-text">¿Cómo afectan los deepfakes a la confianza social y a la percepción de la realidad?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Pregunta 05</div>
+        <div class="q-text">¿Qué lugar ocupa el pensamiento crítico en un mundo donde la IA puede responder casi cualquier pregunta?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">Pregunta 06</div>
+        <div class="q-text">¿Cómo transformar las prácticas de evaluación frente a nuevas tecnologías que pueden hacer las tareas por los estudiantes?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: RESPUESTA EDUCATIVA -->
+<div class="slide s4">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 4</div>
+    <h2 class="slide-title">La respuesta <em>educativa</em> frente a estas transformaciones</h2>
+    <p class="body-text">La respuesta educativa frente a estas transformaciones no puede reducirse a la prohibición absoluta ni al entusiasmo acrítico. La escuela necesita construir espacios donde las tecnologías sean analizadas desde una perspectiva ética, crítica y pedagógica.</p>
+    <div class="key-ideas">
+      <div class="key-item">
+        <div class="key-bullet">🚫</div>
+        <div class="key-body">
+          <div class="key-title">Más allá de la prohibición</div>
+          <div class="key-desc">Prohibir el uso de IA no desarrolla competencias ni prepara a los estudiantes para convivir críticamente con estas tecnologías en su vida cotidiana y profesional.</div>
+        </div>
+      </div>
+      <div class="key-item">
+        <div class="key-bullet">🎉</div>
+        <div class="key-body">
+          <div class="key-title">Más allá del entusiasmo acrítico</div>
+          <div class="key-desc">Adoptar herramientas de IA sin reflexión ética reproduce sus sesgos, naturaliza sus problemas y renuncia al pensamiento crítico que la educación debe promover.</div>
+        </div>
+      </div>
+      <div class="key-item">
+        <div class="key-bullet">🏫</div>
+        <div class="key-body">
+          <div class="key-title">El espacio pedagógico necesario</div>
+          <div class="key-desc">La escuela puede ser el lugar donde las tecnologías se analicen críticamente, se discutan sus implicancias éticas y se construyan prácticas responsables de uso.</div>
+        </div>
+      </div>
+    </div>
+    <div class="alert-box">
+      <div class="alert-icon">💡</div>
+      <div class="alert-text">Estas preguntas son especialmente importantes para las y los <strong>futuros docentes</strong>, porque deberán trabajar con generaciones que conviven cotidianamente con inteligencias artificiales.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: TEMAS Y ACTIVIDAD -->
+<div class="slide s5">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 5</div>
+    <h2 class="slide-title">Debates y <em>actividad</em> de la clase</h2>
+    <p class="body-text">Esta clase propone abordar algunos de los principales debates actuales vinculados con inteligencia artificial y ética digital.</p>
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-icon">©️</div>
+        <div class="topic-title">Derechos de autor y autoría intelectual</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">📰</div>
+        <div class="topic-title">Desinformación y noticias falsas</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">🎭</div>
+        <div class="topic-title">Deepfakes y confianza social</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">✅</div>
+        <div class="topic-title">Uso responsable de IA</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">📋</div>
+        <div class="topic-title">Evaluación auténtica</div>
+      </div>
+      <div class="topic-card">
+        <div class="topic-icon">🔎</div>
+        <div class="topic-title">Plagiarismo con IA</div>
+      </div>
+    </div>
+    <div class="activity-banner">
+      <div class="activity-icon">🛠️</div>
+      <div class="activity-body">
+        <div class="activity-title">Actividad central de la clase</div>
+        <div class="activity-text">Se desarrollará una actividad basada en el análisis de <strong>dilemas éticos reales</strong> y la construcción colectiva de <strong>protocolos de uso responsable</strong> de inteligencia artificial para el aula.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CIERRE -->
+<div class="slide s6">
+  <div class="slide-inner">
+    <div class="cierre-deco"></div>
+    <p class="cierre-quote">La escuela necesita construir espacios donde las tecnologías sean analizadas desde una perspectiva <em>ética, crítica y pedagógica</em>.</p>
+    <p class="cierre-sub">La IA no es neutral. Comprender sus implicancias es parte de la formación docente, de la ciudadanía digital y de la construcción de un futuro más justo y responsable.</p>
+    <button class="cierre-restart" onclick="goTo(0)">↩ Volver al inicio</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<nav class="nav-bar">
+  <button class="nav-btn" id="btnPrev" onclick="prevSlide()" disabled><span>←</span> Anterior</button>
+  <div class="nav-center">
+    <div class="slide-title-nav" id="navTitle">Portada</div>
+    <div class="dots" id="dotsContainer"></div>
+  </div>
+  <button class="nav-btn" id="btnNext" onclick="nextSlide()">Siguiente <span>→</span></button>
+</nav>
+
+<script>
+const TITLES = ['Portada','Contexto','Desafío ético y pedagógico','Preguntas éticas','Respuesta educativa','Debates y actividad','Cierre'];
+const track = document.getElementById('slidesTrack');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const navTitle = document.getElementById('navTitle');
+const dotsContainer = document.getElementById('dotsContainer');
+const progBar = document.getElementById('progBar');
+let current = 0; const total = TITLES.length;
+
+TITLES.forEach((_,i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => goTo(i);
+  dotsContainer.appendChild(d);
+});
+function updateUI() {
+  track.style.transform = `translateX(-${current*100}%)`;
+  btnPrev.disabled = current===0; btnNext.disabled = current===total-1;
+  navTitle.textContent = TITLES[current];
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active',i===current));
+  progBar.style.width = ((current/(total-1))*100)+'%';
+  document.querySelectorAll('.slide')[current].scrollTop = 0;
+}
+function goTo(n){ current=Math.max(0,Math.min(total-1,n)); updateUI(); }
+function nextSlide(){ goTo(current+1); }
+function prevSlide(){ goTo(current-1); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevSlide();
+});
+updateUI();
+</script>
+</body>
+</html>
